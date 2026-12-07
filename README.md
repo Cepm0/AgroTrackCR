@@ -18,11 +18,33 @@ La base de datos persiste en `data/agrotrack.sqlite`, fuera del control de versi
 ```sh
 npm run build
 NODE_ENV=production npm start
-npm test
-npx playwright test
 ```
 
-Para Playwright, inicia primero la aplicación. La configuración usa `/usr/bin/chromium`; establece `CHROMIUM_PATH` si está instalado en otra ubicación. Capturas y resultados se generan en `test-results/` (ignorado por Git). Las pruebas de API usan una base temporal en memoria. Las pruebas de navegador crean cuentas y datos propios en la base de la instancia de desarrollo.
+## Pruebas
+
+Se usan las herramientas del primer entregable: **Vitest** (unitarias), **Supertest** (integración de la API) y **Playwright** (sistema en navegador).
+
+```sh
+npx playwright install chromium   # una vez, para las pruebas de navegador
+npm test                          # Vitest: unitarias + integración (base en memoria)
+npm run test:coverage             # con informe de cobertura
+npm run test:e2e                  # Playwright; arranca la app sola en el puerto 3100
+npm run test:all                  # todo
+```
+
+Playwright usa su propia base (`data/e2e.sqlite`) y no toca la de desarrollo. Para probar una instancia ya en marcha, define `PLAYWRIGHT_BASE_URL`; para usar otro Chromium, `CHROMIUM_PATH`. Capturas y resultados se generan en `test-results/` (ignorado por Git). Guía completa, matriz de trazabilidad y resultados: [docs/PRUEBAS.md](docs/PRUEBAS.md).
+
+## Documentación
+
+| Documento | Contenido |
+| --- | --- |
+| [docs/PRUEBAS.md](docs/PRUEBAS.md) | Cómo funcionan y cómo se ejecutan las pruebas, matriz requisito–caso, resultados y defectos |
+| [docs/PLAN_QA.md](docs/PLAN_QA.md) | Modelo de calidad ISO/IEC 25010, estrategia, técnicas y criterios de liberación (borrador) |
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Arquitectura en tres capas, diagrama entidad-relación, diccionario de datos, diseño de seguridad y glosario |
+| [docs/openapi.yaml](docs/openapi.yaml) | Especificación OpenAPI 3.1 de la API |
+| [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md) | Manual de usuario para productores |
+| [docs/ANALISIS_BRECHAS.md](docs/ANALISIS_BRECHAS.md) | Estado de cada entregable del primer entregable y pendientes |
+| [docs/PLANTILLAS.md](docs/PLANTILLAS.md) | Plantillas: entrevistas, usabilidad, defectos, revisión de código, inspección, acta y control de cambios |
 
 ## Funciones implementadas
 
@@ -45,7 +67,7 @@ En desarrollo se usa HTTP local. Para despliegue, configura un proxy HTTPS y `SE
 
 ## QA y límites
 
-`docs/PRUEBAS.md` contiene la matriz inicial y un guion de aceptación. Las pruebas automatizadas son una base para el curso; no sustituyen revisión por pares, pruebas con al menos tres productores, entrevistas, evidencias del equipo ni aprobación del Product Owner. Estas actividades permanecen pendientes. No se añadieron pagos, inventario, integraciones externas ni certificación oficial.
+`docs/PRUEBAS.md` contiene la matriz de trazabilidad y un guion de aceptación. Las pruebas automatizadas son una base para el curso; no sustituyen revisión por pares, pruebas con al menos tres productores, entrevistas, evidencias del equipo ni aprobación del Product Owner. Estas actividades permanecen pendientes. No se añadieron pagos, inventario, integraciones externas ni certificación oficial.
 
 ## Animales de la finca
 

@@ -1,0 +1,371 @@
+openapi: 3.1.0
+info:
+  title: AgroTrack CR API
+  version: 1.0.0
+  description: |
+    API de trazabilidad agrícola de AgroTrack CR. La interfaz y la API comparten origen.
+    La autenticación usa la cookie HttpOnly `agro_session`, que se obtiene al registrarse o iniciar sesión y dura 24 horas.
+    Todas las rutas salvo `/auth/*` requieren sesión (401 si falta). Los registros de otro productor responden 404.
+    Las escrituras con una cabecera `Origin` de otro sitio responden 403. Las fechas usan el formato `YYYY-MM-DD` y no pueden ser futuras (hora de Costa Rica).
+servers:
+  - url: http://localhost:3000/api
+    description: Desarrollo local
+security:
+  - sessionCookie: []
+tags:
+  - name: Autenticación
+  - name: Perfil
+  - name: Lotes
+  - name: Eventos
+  - name: Animales
+paths:
+  /auth/register:
+    post:
+      tags: [Autenticación]
+      summary: Registrar un productor e iniciar sesión (HU-11)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: {type: string, maxLength: 150, example: Ana Pruebas}
+                email: {type: string, format: email, example: ana@example.com}
+                password: {type: string, minLength: 8, maxLength: 128}
+      responses:
+        '200':
+          description: Productor creado. Devuelve la cookie de sesión.
+          headers:
+            Set-Cookie: {schema: {type: string}, description: 'agro_session=<token>; HttpOnly; SameSite=Lax'}
+          content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '409': {description: El correo ya está registrado, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '429': {$ref: '#/components/responses/TooMany'}
+  /auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión (HU-11)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string}
+      responses:
+        '200':
+          description: Sesión iniciada
+          headers:
+            Set-Cookie: {schema: {type: string}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {description: Correo o contraseña incorrectos, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '429': {$ref: '#/components/responses/TooMany'}
+  /logout:
+    post:
+      tags: [Autenticación]
+      summary: Cerrar sesión e invalidar el token
+      responses:
+        '200': {description: Sesión cerrada, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /me:
+    get:
+      tags: [Perfil]
+      summary: Productor autenticado
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /profile:
+    put:
+      tags: [Perfil]
+      summary: Guardar el perfil y la finca (HU-01, HU-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, farm, location, area]
+              properties:
+                name: {type: string, maxLength: 150}
+                farm: {type: string, maxLength: 150}
+                location: {type: string, maxLength: 150}
+                area: {type: number, exclusiveMinimum: 0, maximum: 100000, description: Hectáreas}
+                phone: {type: string, pattern: '^[+\d ()-]{8,25}$'}
+      responses:
+        '200': {description: Perfil guardado, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /lots:
+    get:
+      tags: [Lotes]
+      summary: Lotes del productor (HU-04)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Lot'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Lotes]
+      summary: Crear un lote; el servidor genera el identificador (HU-03)
+      description: Requiere tener la finca registrada en el perfil.
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/LotInput'}}}}
+      responses:
+        '201': {description: Lote creado, content: {application/json: {schema: {$ref: '#/components/schemas/Lot'}}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /lots/{id}:
+    put:
+      tags: [Lotes]
+      summary: Actualizar un lote (HU-04)
+      description: La fecha de inicio no puede quedar después de eventos ya registrados.
+      parameters: [{$ref: '#/components/parameters/LotId'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/LotInput'}}}}
+      responses:
+        '200': {description: Lote actualizado, content: {application/json: {schema: {$ref: '#/components/schemas/Lot'}}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /lots/{id}/events:
+    post:
+      tags: [Eventos]
+      summary: Registrar cosecha, insumo o actividad (HU-05, HU-06, HU-07)
+      parameters: [{$ref: '#/components/parameters/LotId'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/EventInput'}}}}
+      responses:
+        '201': {description: Evento registrado, content: {application/json: {schema: {$ref: '#/components/schemas/Event'}}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /events:
+    get:
+      tags: [Eventos]
+      summary: Historial de eventos del productor, del más reciente al más antiguo (HU-08)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Event'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /lots/{id}/report:
+    get:
+      tags: [Eventos]
+      summary: Reporte de trazabilidad del lote, eventos del más antiguo al más reciente (HU-09)
+      description: La interfaz convierte este JSON en el archivo `.txt` descargable (HU-10).
+      parameters: [{$ref: '#/components/parameters/LotId'}]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lot: {$ref: '#/components/schemas/Lot'}
+                  producer: {$ref: '#/components/schemas/User'}
+                  events: {type: array, items: {$ref: '#/components/schemas/EventData'}}
+                  generatedAt: {type: string, format: date-time}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /animals:
+    get:
+      tags: [Animales]
+      summary: Animales del productor, del más reciente al más antiguo
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Animal'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Animales]
+      summary: Registrar un animal (AN-01)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AnimalInput'}}}}
+      responses:
+        '201': {description: Animal registrado, content: {application/json: {schema: {$ref: '#/components/schemas/Animal'}}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {description: Ya existe un animal con esa identificación, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /animals/{id}:
+    put:
+      tags: [Animales]
+      summary: Editar un animal
+      parameters: [{$ref: '#/components/parameters/AnimalId'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AnimalInput'}}}}
+      responses:
+        '200': {description: Animal actualizado, content: {application/json: {schema: {$ref: '#/components/schemas/Animal'}}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: Identificación duplicada, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /animals/{id}/events:
+    get:
+      tags: [Animales]
+      summary: Historial del animal en orden cronológico
+      parameters: [{$ref: '#/components/parameters/AnimalId'}]
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/AnimalEvent'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Animales]
+      summary: Registrar un evento del animal (AN-03)
+      parameters: [{$ref: '#/components/parameters/AnimalId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, date, description]
+              properties:
+                type: {type: string, enum: [Vacunación, Desparasitación, Revisión veterinaria, Alimentación, Reproducción, Traslado, Otro]}
+                date: {type: string, format: date, description: Entre el ingreso del animal y hoy}
+                description: {type: string, maxLength: 1000}
+                weight: {type: [number, 'null'], exclusiveMinimum: 0, maximum: 100000, description: Peso observado en kg}
+      responses:
+        '201': {description: Evento registrado, content: {application/json: {schema: {$ref: '#/components/schemas/AnimalEvent'}}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /animals/{id}/report:
+    get:
+      tags: [Animales]
+      summary: Reporte del animal (AN-04)
+      parameters: [{$ref: '#/components/parameters/AnimalId'}]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  animal: {$ref: '#/components/schemas/Animal'}
+                  producer:
+                    type: object
+                    properties:
+                      name: {type: string}
+                      profile: {$ref: '#/components/schemas/Profile'}
+                  events: {type: array, items: {$ref: '#/components/schemas/AnimalEvent'}}
+                  generatedAt: {type: string, format: date-time}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: agro_session
+  parameters:
+    LotId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, pattern: '^AT-[0-9A-F]{8}$', example: AT-1A2B3C4D}
+    AnimalId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, example: AN-6f1c2e1a-0000-4000-8000-000000000000}
+  responses:
+    Invalid:
+      description: Datos inválidos, JSON mal formado (`Solicitud inválida.`) o finca sin registrar
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Unauthorized:
+      description: Falta la sesión o venció
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}, example: {error: Inicia sesión para continuar.}}}
+    NotFound:
+      description: No existe o pertenece a otro productor
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    TooMany:
+      description: 20 intentos fallidos; bloqueo de 15 minutos
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: {type: string, description: Mensaje en español para mostrar al usuario}
+    Profile:
+      type: object
+      description: Vacío ({}) hasta que el productor completa su finca
+      properties:
+        farm: {type: string}
+        location: {type: string}
+        area: {type: number}
+        phone: {type: string}
+    User:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        email: {type: string, format: email}
+        name: {type: string}
+        profile: {$ref: '#/components/schemas/Profile'}
+    LotInput:
+      type: object
+      required: [name, crop, area, date, status]
+      properties:
+        name: {type: string, maxLength: 80, example: Lote La Paz}
+        crop: {type: string, maxLength: 80, example: Café}
+        area: {type: number, exclusiveMinimum: 0, maximum: 100000, description: Hectáreas}
+        date: {type: string, format: date, description: Fecha de inicio, no futura}
+        status: {type: string, enum: [En producción, En cosecha, En preparación, Finalizado]}
+    Lot:
+      allOf:
+        - type: object
+          properties:
+            id: {type: string, example: AT-1A2B3C4D}
+        - $ref: '#/components/schemas/LotInput'
+    EventInput:
+      type: object
+      required: [type, date, description]
+      properties:
+        type: {type: string, enum: [Cosecha, Insumo, Actividad]}
+        date: {type: string, format: date, description: Entre la fecha de inicio del lote y hoy}
+        description: {type: string, maxLength: 1000}
+        quantity: {type: number, exclusiveMinimum: 0, maximum: 100000000, description: Obligatoria en Cosecha e Insumo; se ignora en Actividad}
+        unit: {type: string, enum: [kg, g, L, mL, unidades], description: Obligatoria en Cosecha e Insumo}
+        input: {type: string, maxLength: 150, description: Obligatorio en Insumo}
+    EventData:
+      type: object
+      properties:
+        type: {type: string}
+        date: {type: string, format: date}
+        description: {type: string}
+        quantity: {type: number}
+        unit: {type: string}
+        input: {type: string}
+    Event:
+      allOf:
+        - type: object
+          properties:
+            id: {type: string, format: uuid}
+            lotId: {type: string}
+        - $ref: '#/components/schemas/EventData'
+    AnimalInput:
+      type: object
+      required: [name, tag, species, sex, date, status]
+      properties:
+        name: {type: string, maxLength: 100}
+        tag: {type: string, maxLength: 40, description: Se guarda en mayúsculas; única por productor}
+        species: {type: string, enum: [Bovino, Porcino, Ovino, Caprino, Equino, Ave, Otro]}
+        breed: {type: string, maxLength: 100}
+        sex: {type: string, enum: [Hembra, Macho, Sin determinar]}
+        date: {type: string, format: date, description: Fecha de ingreso}
+        birthDate: {type: string, description: 'Opcional; YYYY-MM-DD, no posterior al ingreso'}
+        status: {type: string, enum: [Activo, Vendido, Fallecido]}
+        weight: {type: [number, 'null'], exclusiveMinimum: 0, maximum: 100000}
+        notes: {type: string, maxLength: 1000}
+    Animal:
+      allOf:
+        - type: object
+          properties:
+            id: {type: string}
+        - $ref: '#/components/schemas/AnimalInput'
+    AnimalEvent:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        type: {type: string}
+        date: {type: string, format: date}
+        description: {type: string}
+        weight: {type: [number, 'null']}
