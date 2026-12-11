@@ -36,7 +36,7 @@ flowchart TD
 
 - Deben pasar todos los casos ejecutados en las tres suites y la compilación. La cobertura global de ramas del servidor debe ser de al menos 80 %, según el [plan de QA](PLAN_QA.md).
 - Una vulnerabilidad alta o crítica, o un error al ejecutar la auditoría, hace fallar el trabajo. Las severidades restantes se registran para revisión.
-- La comprobación de GitHub Actions se llama **Verificaciones obligatorias**. Para bloquear la integración en GitHub, una regla activa para `main` debe exigir esta comprobación y el uso de pull requests. El equipo debe revisar el PR antes de integrarlo.
+- La comprobación de GitHub Actions se llama **Verificaciones obligatorias**. Para bloquear la integración en GitHub, una regla activa para `main` debe exigir esta comprobación y el uso de pull requests. La API devolvió HTTP 403 al intentar crear la regla con la credencial de la integración. GitHub no devolvió reglas activas para `main`. Un administrador con acceso a **Settings → Rules → Rulesets** debe exigir `Verificaciones obligatorias` y una aprobación de otro integrante en los pull requests hacia `main`.
 - Dependen de la instalación de npm las etapas que ejecutan código o herramientas del proyecto. Si falla una prueba, el flujo sigue con las verificaciones que todavía puedan ejecutarse. Si falla la instalación de Chromium, se omiten las pruebas de navegador y el trabajo queda fallido.
 
 ## Resultados observados
@@ -53,9 +53,11 @@ La verificación local se realizó en Linux con Node.js 24.22.3 y npm 11.19.1. S
 | Vulnerabilidades conocidas según npm | 0 |
 | Compilación | Aprobada. Vite emitió advertencias de Framer Motion sobre directivas `use client`. |
 
-La primera ejecución de Playwright recibió HTML con HTTP 200 en una ruta SQLite inexistente. Vite servía `index.html` para esa ruta. Se agregó una respuesta HTTP 404 antes del middleware de Vite y se verificaron las cuatro rutas con las aserciones originales. La primera ejecución remota corresponde al cambio anterior a la corrección. [Ejecución inicial](https://github.com/Cepm0/AgroTrackCR/actions/runs/48707033298)
+La primera ejecución de Playwright recibió HTML con HTTP 200 en una ruta SQLite inexistente. Vite servía `index.html` para esa ruta. Se agregó una respuesta HTTP 404 antes del middleware de Vite y se verificaron las cuatro rutas con las aserciones originales. La primera ejecución remota también registró 4 casos aprobados y 1 fallido. Actions publicó `evidencia-qa` y omitió el paquete de entrega. [Ejecución inicial](https://github.com/Cepm0/AgroTrackCR/actions/runs/48707033298)
 
-El paquete se descomprimió en un directorio limpio, se instaló con `npm ci --omit=dev` y sirvió la interfaz compilada mediante el servidor en modo producción. La medición de cobertura repite 148 casos ya contados. Consulta las ejecuciones que GitHub registre en [Actions](https://github.com/Cepm0/AgroTrackCR/actions/workflows/ci.yml).
+El paquete se descomprimió en un directorio limpio, se instaló con `npm ci --omit=dev` y sirvió la interfaz compilada mediante el servidor en modo producción. La medición de cobertura repite 148 casos ya contados. Tras la corrección, Actions completó todas las etapas y publicó `evidencia-qa` y `agrotrack-cr`. [Ejecución aprobada de la rama](https://github.com/Cepm0/AgroTrackCR/actions/runs/48707123853)
+
+Consulta la [ejecución del PR con la corrección](https://github.com/Cepm0/AgroTrackCR/actions/runs/48707154925) y las comprobaciones del commit vigente en el [PR #1](https://github.com/Cepm0/AgroTrackCR/pull/1/checks).
 
 ## Manejo de errores y evidencias
 
