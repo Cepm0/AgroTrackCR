@@ -34,6 +34,16 @@ npm run test:all                  # todo
 
 Playwright usa su propia base (`data/e2e.sqlite`) y no toca la de desarrollo. Para probar una instancia ya en marcha, define `PLAYWRIGHT_BASE_URL`; para usar otro Chromium, `CHROMIUM_PATH`. Capturas y resultados se generan en `test-results/` (ignorado por Git). Guía completa, matriz de trazabilidad y resultados: [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
+## Integración continua y entrega
+
+GitHub Actions ejecuta las pruebas de Vitest, Supertest y Playwright con Node.js 24,
+mide la cobertura del servidor, audita las dependencias y compila la aplicación.
+Consulta los resultados y descarga la evidencia desde la pestaña
+[Actions](https://github.com/Cepm0/AgroTrackCR/actions). Una ejecución aprobada
+publica un paquete de entrega. El despliegue automático está pendiente.
+
+Consulta el flujo, los criterios de aprobación y los resultados en [docs/CI_CD.md](docs/CI_CD.md).
+
 ## Documentación
 
 | Documento | Contenido |
