@@ -47,13 +47,15 @@ La verificación local se realizó en Linux con Node.js 24.22.3 y npm 11.19.1. S
 | --- | --- |
 | Pruebas unitarias | 39/39 |
 | Pruebas de integración | 109/109 |
-| Pruebas funcionales y de sistema | 4/5 en la primera ejecución. La comprobación de acceso público a SQLite recibió HTTP 200 en `/data/agrotrack.sqlite`, donde esperaba HTTP 403 o 404. |
+| Pruebas funcionales y de sistema | 5/5 después de corregir la respuesta del servidor (4/5 en la primera ejecución) |
 | Cobertura de ramas del servidor | 99 % (200/202) |
 | Cobertura de sentencias, funciones y líneas del servidor | 100 % |
 | Vulnerabilidades conocidas según npm | 0 |
 | Compilación | Aprobada. Vite emitió advertencias de Framer Motion sobre directivas `use client`. |
 
-La medición de cobertura repite 148 casos ya contados. Consulta las ejecuciones que GitHub registre en [Actions](https://github.com/Cepm0/AgroTrackCR/actions/workflows/ci.yml).
+La primera ejecución de Playwright recibió HTML con HTTP 200 en una ruta SQLite inexistente. Vite servía `index.html` para esa ruta. Se agregó una respuesta HTTP 404 antes del middleware de Vite y se verificaron las cuatro rutas con las aserciones originales. La primera ejecución remota corresponde al cambio anterior a la corrección. [Ejecución inicial](https://github.com/Cepm0/AgroTrackCR/actions/runs/48707033298)
+
+El paquete se descomprimió en un directorio limpio, se instaló con `npm ci --omit=dev` y sirvió la interfaz compilada mediante el servidor en modo producción. La medición de cobertura repite 148 casos ya contados. Consulta las ejecuciones que GitHub registre en [Actions](https://github.com/Cepm0/AgroTrackCR/actions/workflows/ci.yml).
 
 ## Manejo de errores y evidencias
 
