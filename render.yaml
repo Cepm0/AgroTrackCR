@@ -1,0 +1,20 @@
+# Despliegue del MVP en Render (Blueprint). Ver docs/entrega-final/07_DESPLIEGUE_SEGURIDAD.md
+# Plan gratuito: HTTPS incluido, pero el sistema de archivos es efímero (la base SQLite se reinicia al redesplegar o reiniciar).
+services:
+  - type: web
+    name: agrotrack-cr
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SECURE_COOKIES
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
