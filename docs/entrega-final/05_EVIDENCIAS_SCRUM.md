@@ -33,11 +33,11 @@ El historial de Git ayuda a fechar cada sprint (no sustituye las minutas):
 
 | Fecha | Commit | Autor | Contenido |
 | --- | --- | --- | --- |
-| ⏳ | `1c4522a` | | Initial commit |
-| ⏳ | `3f3b986` | Idalmy Monge Montero | Aplicación con trazabilidad y pruebas (HU-01 a HU-12) |
+| 26/10/2026 | `1c4522a` | Cepm0 | Initial commit |
+| 27/10/2026 | `3f3b986` | Idalmy Monge Montero | Aplicación con trazabilidad y pruebas (HU-01 a HU-12) |
 | 27/10/2026 | `6ec1e37` | Idalmy Monge Montero | Registro e historial de animales (CC-02) |
 | 06/12/2026 | `90fa961` | AndrewDrew20 | Documentación de entrega final, pruebas Vitest/Supertest (CC-03) |
-| ⏳ | rama `feature/ci-cd` | Cepm0 | Pipeline de CI/CD (PR #1) |
+| 10/12/2026 | `0429e3a`, `155ed33`, `7e843f2`, `860af7e` | Idalmy Monge Montero, AndrewDrew20 | Pipeline de CI/CD, corrección del 404 de SQLite, evidencias de Actions (rama `feature/ci-cd`, PR #1) |
 | 12/12/2026 | rama `qa/entrega-final` | | Evidencias, DEF-03, OBS-02 y documentos de cierre |
 
 Comando para completar fechas: `git log --all --date=short --pretty="%ad %h %an %s"`.
