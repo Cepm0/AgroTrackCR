@@ -5,7 +5,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual, randomUUID } from 'node:crypto';
 export function createApp(filename = ':memory:') {
  const db = new DatabaseSync(filename); db.exec(`PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,name TEXT,password TEXT,profile TEXT); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id TEXT,expires INTEGER); CREATE TABLE IF NOT EXISTS lots(id TEXT PRIMARY KEY,user_id TEXT,data TEXT); CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,lot_id TEXT,user_id TEXT,data TEXT);`);
- const app=express(); app.disable('x-powered-by'); app.use(express.json({limit:'40kb'}));
+ const app=express(); app.disable('x-powered-by');
+ // DEF-03: detrás de un proxy HTTPS (Render, Railway, Fly.io, Nginx) TRUST_PROXY permite que req.protocol y req.ip reflejen al cliente real.
+ const trustProxy=process.env.TRUST_PROXY;if(trustProxy)app.set('trust proxy',/^\d+$/.test(trustProxy)?Number(trustProxy):trustProxy);
+ app.use(express.json({limit:'40kb'}));
  app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin'); if(req.method!=='GET' && req.headers.origin && req.headers.origin!==`${req.protocol}://${req.headers.host}`)return res.status(403).json({error:'Origen no permitido.'});next();});
  const fail=(res,message,status=400)=>res.status(status).json({error:message});
  const text=(v,max=150)=>typeof v==='string' && v.trim().length>0 && v.trim().length<=max;
@@ -26,6 +29,8 @@ export function createApp(filename = ':memory:') {
  app.post('/api/lots/:id/events',(req,res)=>{const lot=ownLot(req.params.id,req.user.id);if(!lot)return fail(res,'Lote no encontrado.',404);const {type,date,quantity,unit,input,description}=req.body;if(!['Cosecha','Insumo','Actividad'].includes(type)||!validDate(date)||date<JSON.parse(lot.data).date||!text(description,1000))return fail(res,'Revisa el tipo, la descripción y la fecha (desde el inicio del lote hasta hoy).');if(type!=='Actividad'&&(!positiveQuantity(quantity)||!['kg','g','L','mL','unidades'].includes(unit)))return fail(res,'La cantidad debe ser positiva y tener una unidad válida.');if(type==='Insumo'&&!text(input))return fail(res,'Indica el insumo utilizado.');const id=randomUUID(),data={type,date,description:description.trim(),...(type!=='Actividad'?{quantity:Number(quantity),unit}:{}),...(type==='Insumo'?{input:input.trim()}:{})};db.prepare('INSERT INTO events VALUES(?,?,?,?)').run(id,lot.id,req.user.id,JSON.stringify(data));res.status(201).json({id,lotId:lot.id,...data});});
  app.get('/api/lots/:id/report',(req,res)=>{const lot=ownLot(req.params.id,req.user.id);if(!lot)return fail(res,'Lote no encontrado.',404);const events=db.prepare('SELECT * FROM events WHERE lot_id=? AND user_id=?').all(lot.id,req.user.id).map(e=>JSON.parse(e.data)).sort((a,b)=>a.date.localeCompare(b.date));res.json({lot:lotView(lot),producer:publicUser(req.user),events,generatedAt:new Date().toISOString()});});
  animalRoutes(app,db);
+ // OBS-02: una ruta de la API inexistente responde 404 en JSON en lugar de caer en la SPA con HTML.
+ app.use('/api',(req,res)=>fail(res,'Recurso no encontrado.',404));
  app.use((err,req,res,next)=>{if(err.type==='entity.too.large')return fail(res,'La solicitud es demasiado grande.',413);console.error(err.message);res.status(err.type==='entity.parse.failed'?400:500).json({error:err.type==='entity.parse.failed'?'Solicitud inválida.':'No fue posible completar la operación.'});});
  return {app,db};
 }
