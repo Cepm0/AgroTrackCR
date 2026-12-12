@@ -175,6 +175,8 @@ La cobertura por líneas es poco informativa en este proyecto, porque cada ruta 
 | DEF-01 | IT-SEG-08 | Media | Un cuerpo JSON de más de 40 kB devolvía **500** "No fue posible completar la operación" y registraba un error del servidor. Debía responder **413**. | Corregido en `server/app.js`: responde 413 "La solicitud es demasiado grande." |
 | DEF-02 | Navegador: base no descargable | Baja (prueba) | La prueba usaba una ruta fija de otra máquina (`/@fs/workspace/Cepm0.github.io/...`). En otro equipo esa ruta no existe, Vite devolvía `index.html` con 200 y la prueba fallaba sin que hubiera fuga. | Corregido: la prueba usa la ruta real del proyecto y verifica que la respuesta no sea un archivo SQLite. |
 | OBS-01 | Exploración manual | Baja | En modo desarrollo, Vite sirve el código fuente del servidor (por ejemplo `/server/app.js`). No contiene secretos y en producción solo se sirve `dist/`. | Abierta. Opcional: añadir `'**/server/**'` a `fs.deny` en `server/index.js`. |
+| DEF-03 | Revisión estática previa al despliegue; IT-DEP-01/02/03 | Alta (bloquea el despliegue) | Detrás de un proxy HTTPS, Express veía `req.protocol` = `http` y el control de origen rechazaba con **403** todo POST/PUT enviado desde `https://` (registro, inicio de sesión y formularios). | Corregido en `server/app.js`: variable `TRUST_PROXY` (p. ej. `1`). Repruebas IT-DEP-01 a 03 aprobadas el 12/12/2026. |
+| OBS-02 | Revisión estática; IT-DEP-04/05 | Baja | Con sesión iniciada, una ruta `/api` inexistente respondía **200** con el HTML de la SPA en lugar de un error JSON. | Corregido: responde 404 `Recurso no encontrado.` Repruebas IT-DEP-04 y 05 aprobadas el 12/12/2026. |
 
 ## 9. Ampliación: animales
 

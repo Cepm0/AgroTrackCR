@@ -73,7 +73,7 @@ React + Vite para presentación; Express para reglas de negocio; SQLite para per
 
 GitHub Pages solo admite contenido estático: **no puede ejecutar este backend**. El sitio completo requiere un alojamiento con Node.js y almacenamiento persistente. La inclusión del código en GitHub no constituye un despliegue de la aplicación. Este repositorio contiene la aplicación AgroTrack CR, independiente del sitio personal.
 
-En desarrollo se usa HTTP local. Para despliegue, configura un proxy HTTPS y `SECURE_COOKIES=true`, conserva el mismo origen para la interfaz y la API y respalda la base de datos. La configuración HTTPS en un alojamiento público no se ha ejecutado ni verificado. No se afirma cumplimiento completo del RNF-02 ni certificación de seguridad.
+En desarrollo se usa HTTP local. Para despliegue, configura un proxy HTTPS, `SECURE_COOKIES=true` y `TRUST_PROXY=1` (sin esta última, el control de origen rechaza los formularios enviados por HTTPS; ver DEF-03 en [PRUEBAS.md](docs/PRUEBAS.md)), conserva el mismo origen para la interfaz y la API y respalda la base de datos. La configuración HTTPS en un alojamiento público no se ha ejecutado ni verificado. No se afirma cumplimiento completo del RNF-02 ni certificación de seguridad.
 
 ## QA y límites
 
