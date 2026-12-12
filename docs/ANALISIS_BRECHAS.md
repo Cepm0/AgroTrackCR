@@ -43,7 +43,7 @@ Comparación entre lo comprometido en el *Primer Entregable – Propuesta Inicia
 | 1.1.1.4 Registro de riesgos | 👥 ❌ | |
 | 1.1.2 Informes de avance y minutas | 👥 ❌ | |
 | 1.1.3.1 Repositorio con estrategia de ramas | 🟡 | Hay repositorio, pero todo se ha confirmado en `main`; el entregable promete ramas por funcionalidad y revisión antes de integrar. |
-| 1.1.3.2 Registro de control de cambios | ❌ | Debería registrar al menos: SQLite en lugar de PostgreSQL y la ampliación de animales. |
+| 1.1.3.2 Registro de control de cambios | 🟡 | CC-01 a CC-05 redactados en [entrega-final/04_CONTROL_CAMBIOS.md](entrega-final/04_CONTROL_CAMBIOS.md); falta la aprobación |
 
 ### 1.2 Especificación de requisitos (OE-1)
 | Entregable | Estado | Nota |
@@ -61,7 +61,7 @@ Comparación entre lo comprometido en el *Primer Entregable – Propuesta Inicia
 | 1.3.1 Modelo de calidad y métricas | 🟡 | Borrador en [PLAN_QA.md](PLAN_QA.md), basado en ISO/IEC 25010 |
 | 1.3.2 Mapa de pruebas por nivel, técnicas y criterios | 🟡 | Borrador en PLAN_QA.md; requiere aprobación del equipo |
 | 1.3.3 Catálogo de casos y matriz de trazabilidad | ✅ | [PRUEBAS.md](PRUEBAS.md), sección 5; 12 de 12 historias con casos |
-| 1.3.4 Listas de chequeo de revisión de código e inspección de diseño | 🟡 | Plantillas en PLANTILLAS.md; falta usarlas |
+| 1.3.4 Listas de chequeo de revisión de código e inspección de diseño | 🟡 | Aplicadas en [entrega-final/03_REVISION_ESTATICA.md](entrega-final/03_REVISION_ESTATICA.md); falta la firma del revisor |
 
 ### 1.4 Diseño de la solución (OE-3)
 | Entregable | Estado | Nota |

@@ -55,6 +55,8 @@ Consulta el flujo, los criterios de aprobación y los resultados en [docs/CI_CD.
 | [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md) | Manual de usuario para productores |
 | [docs/ANALISIS_BRECHAS.md](docs/ANALISIS_BRECHAS.md) | Estado de cada entregable del primer entregable y pendientes |
 | [docs/PLANTILLAS.md](docs/PLANTILLAS.md) | Plantillas: entrevistas, usabilidad, defectos, revisión de código, inspección, acta y control de cambios |
+| [docs/entrega-final/](docs/entrega-final/00_PLAN_EJECUCION.md) | Plan y documentos de las actividades de cierre: validación, pruebas cruzadas, revisión estática, cambios, Scrum, métricas, despliegue y cierre |
+| [docs/evidencias/](docs/evidencias/capturas/) | Capturas de evidencia (`npm run evidencias`) e informes |
 
 ## Funciones implementadas
 
