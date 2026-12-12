@@ -129,6 +129,7 @@ Los identificadores de caso aparecen en el nombre de cada prueba, así que se pu
 | HU-11 | Acceso con credenciales correctas; rechazo en caso contrario | IT-AUTH-01 a 10; navegador: registro y cierre de sesión | Integración, sistema |
 | HU-12 | Denegar acceso a registros de otro productor | IT-SEG-01, 02, 03; navegador: `security.spec.js` | Integración, sistema (seguridad) |
 | RNF seguridad | Sesión obligatoria, CSRF, entradas mal formadas, cabeceras | IT-SEG-04 a 09; navegador: base no descargable | Integración, sistema |
+| RNF despliegue | Funcionar detrás de un proxy HTTPS; errores JSON coherentes en la API | IT-DEP-01 a 05 | Integración |
 | RNF usabilidad | Interfaz utilizable a 390 px sin desbordamiento | Navegador: vista móvil (flujo y animales) | Sistema; aceptación humana pendiente |
 | AN-01 | Finca obligatoria; registrar y editar animal; identificación única | IT-AN-01 a 04; navegador: animales | Integración, sistema |
 | AN-02 | Rechazar datos inválidos de la ficha | IT-AN-05; navegador: duplicado | Integración, sistema |
@@ -154,6 +155,21 @@ Las 12 historias tienen al menos un caso automatizado (meta del OE-2: 100 %). El
 Usar las plantillas de [PLANTILLAS.md](PLANTILLAS.md) para registrar sesiones y defectos.
 
 ## 7. Resultados de la última ejecución
+
+Ejecución del 12 de diciembre de 2026 en Linux, Node.js 22.23, Chromium headless 156, rama `qa/entrega-final`:
+
+| Suite | Resultado |
+| --- | --- |
+| Vitest unitarias | 39 de 39 aprobadas |
+| Vitest + Supertest integración | 114 de 114 aprobadas (incluye IT-DEP-01 a 05) |
+| Playwright | 5 de 5 aprobadas |
+| Cobertura del servidor (`server/`, sin `index.js`) | 100 % de sentencias y funciones; 98,54 % de ramas (203/206) |
+| `npm audit` | 0 vulnerabilidades conocidas |
+| `npm run build` | Aprobada |
+
+Capturas del recorrido en [docs/evidencias/capturas/](evidencias/capturas/) (`npm run evidencias`).
+
+### Ejecución anterior
 
 Ejecución del 6 de diciembre de 2026 en macOS (Apple Silicon), Node.js 25.3.0, Chromium de Playwright (headless shell v1248):
 
