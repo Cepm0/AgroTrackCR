@@ -186,13 +186,15 @@ La cobertura por líneas es poco informativa en este proyecto, porque cada ruta 
 
 ## 8. Defectos y observaciones encontrados por las pruebas
 
-| ID | Caso | Severidad | Descripción | Estado |
-| --- | --- | --- | --- | --- |
-| DEF-01 | IT-SEG-08 | Media | Un cuerpo JSON de más de 40 kB devolvía **500** "No fue posible completar la operación" y registraba un error del servidor. Debía responder **413**. | Corregido en `server/app.js`: responde 413 "La solicitud es demasiado grande." |
-| DEF-02 | Navegador: base no descargable | Baja (prueba) | La prueba usaba una ruta fija de otra máquina (`/@fs/workspace/Cepm0.github.io/...`). En otro equipo esa ruta no existe, Vite devolvía `index.html` con 200 y la prueba fallaba sin que hubiera fuga. | Corregido: la prueba usa la ruta real del proyecto y verifica que la respuesta no sea un archivo SQLite. |
-| OBS-01 | Exploración manual | Baja | En modo desarrollo, Vite sirve el código fuente del servidor (por ejemplo `/server/app.js`). No contiene secretos y en producción solo se sirve `dist/`. | Abierta. Opcional: añadir `'**/server/**'` a `fs.deny` en `server/index.js`. |
-| DEF-03 | Revisión estática previa al despliegue; IT-DEP-01/02/03 | Alta (bloquea el despliegue) | Detrás de un proxy HTTPS, Express veía `req.protocol` = `http` y el control de origen rechazaba con **403** todo POST/PUT enviado desde `https://` (registro, inicio de sesión y formularios). | Corregido en `server/app.js`: variable `TRUST_PROXY` (p. ej. `1`). Repruebas IT-DEP-01 a 03 aprobadas el 12/12/2026. |
-| OBS-02 | Revisión estática; IT-DEP-04/05 | Baja | Con sesión iniciada, una ruta `/api` inexistente respondía **200** con el HTML de la SPA en lugar de un error JSON. | Corregido: responde 404 `Recurso no encontrado.` Repruebas IT-DEP-04 y 05 aprobadas el 12/12/2026. |
+| ID | Caso | Severidad | Prioridad | Descripción | Estado | Responsable | Issue |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DEF-01 | IT-SEG-08 | Media | Media | Un cuerpo JSON de más de 40 kB devolvía **500** "No fue posible completar la operación" y registraba un error del servidor. Debía responder **413**. | Corregido en `server/app.js`: responde 413 "La solicitud es demasiado grande." | Andrew González Thorpe | [#23](https://github.com/Cepm0/AgroTrackCR/issues/23) |
+| DEF-02 | Navegador: base no descargable | Baja (prueba) | Baja | La prueba usaba una ruta fija de otra máquina (`/@fs/workspace/Cepm0.github.io/...`). En otro equipo esa ruta no existe, Vite devolvía `index.html` con 200 y la prueba fallaba sin que hubiera fuga. | Corregido: la prueba usa la ruta real del proyecto y verifica que la respuesta no sea un archivo SQLite. | Cristopher Porras Monge | [#24](https://github.com/Cepm0/AgroTrackCR/issues/24) |
+| OBS-01 | Exploración manual | Baja | Baja | En modo desarrollo, Vite sirve el código fuente del servidor (por ejemplo `/server/app.js`). No contiene secretos y en producción solo se sirve `dist/`. | Abierta. Opcional: añadir `'**/server/**'` a `fs.deny` en `server/index.js`. | Andrew González Thorpe | [#25](https://github.com/Cepm0/AgroTrackCR/issues/25) |
+| DEF-03 | Revisión estática previa al despliegue; IT-DEP-01/02/03 | Alta (bloquea el despliegue) | Alta | Detrás de un proxy HTTPS, Express veía `req.protocol` = `http` y el control de origen rechazaba con **403** todo POST/PUT enviado desde `https://` (registro, inicio de sesión y formularios). | Corregido en `server/app.js`: variable `TRUST_PROXY` (p. ej. `1`). Repruebas IT-DEP-01 a 03 aprobadas el 12/12/2026. | Cristopher Porras Monge | [#26](https://github.com/Cepm0/AgroTrackCR/issues/26) |
+| OBS-02 | Revisión estática; IT-DEP-04/05 | Baja | Baja | Con sesión iniciada, una ruta `/api` inexistente respondía **200** con el HTML de la SPA en lugar de un error JSON. | Corregido: responde 404 `Recurso no encontrado.` Repruebas IT-DEP-04 y 05 aprobadas el 12/12/2026. | Cristopher Porras Monge | [#27](https://github.com/Cepm0/AgroTrackCR/issues/27) |
+
+DEF-04 a DEF-07 están corregidos en las ramas `fix/DEF-04-cabeceras` y `fix/DEF-07-prueba-ruta-windows` (pendientes de PR) y registrados como Issues [#28](https://github.com/Cepm0/AgroTrackCR/issues/28) a [#31](https://github.com/Cepm0/AgroTrackCR/issues/31). Prioridad según la severidad; responsables según la matriz RACI (seguridad → Andrew; suite de pruebas, regresión y despliegue → Cristopher).
 
 ## 9. Ampliación: animales
 
