@@ -1,0 +1,88 @@
+name: CI AgroTrack CR
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verificaciones obligatorias
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: 'true'
+
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Instalar dependencias
+        id: install
+        run: npm ci
+
+      - name: Ejecutar pruebas unitarias
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test:unit -- --reporter=default --reporter=junit --outputFile.junit=test-results/unit.xml
+
+      - name: Ejecutar pruebas de integración con Supertest
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test:integration -- --reporter=default --reporter=junit --outputFile.junit=test-results/integration.xml
+
+      - name: Medir cobertura del servidor
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test:coverage -- --coverage.thresholds.branches=80
+
+      - name: Instalar Chromium y sus dependencias
+        id: chromium
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar pruebas funcionales y de sistema
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:e2e
+
+      - name: Auditar dependencias
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          mkdir -p test-results/audit
+          npm audit --audit-level=high --json | tee test-results/audit/npm-audit.json
+
+      - name: Compilar la interfaz
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build
+
+      - name: Guardar evidencia de QA
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-qa
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: warn
+
+      - name: Empaquetar la entrega
+        run: tar -czf agrotrack-cr.tar.gz dist server docs package.json package-lock.json README.md
+
+      - name: Publicar el paquete de entrega
+        uses: actions/upload-artifact@v4
+        with:
+          name: agrotrack-cr
+          path: agrotrack-cr.tar.gz
+          if-no-files-found: error
