@@ -14,13 +14,15 @@ Estados: Solicitado · En análisis · Aprobado · Rechazado · Diferido · Impl
 
 ## 2. Registro de cambios
 
-| ID | Fecha solicitud | Cambio | Tipo | Estado | Aprobado por | Fecha aprobación |
-| --- | --- | --- | --- | --- | --- | --- |
-| CC-01 | | SQLite en lugar de PostgreSQL | Tecnología | Implementado · ⏳ falta aprobación | | |
-| CC-02 | 27/10/2026 (commit `6ec1e37`) | Módulo de animales | Alcance (ampliación) | Implementado · ⏳ falta aprobación | | |
-| CC-03 | 06/12/2026 (commit `90fa961`) | Pruebas migradas a Vitest + Supertest | Proceso / herramientas | Implementado · ⏳ falta aprobación | | |
-| CC-04 | | Refinamiento de historias HU-08 y HU-10 | Requisitos | Implementado · ⏳ confirmar redacción | | |
-| CC-05 | | Roles: solo productor en el MVP | Alcance (reducción) | Implementado · ⏳ falta aprobación | | |
+> **Decisiones simuladas.** El patrocinador / Product Owner es un rol simulado del ejercicio académico: las aprobaciones y sus fechas (Sprint Review de [05_EVIDENCIAS_SCRUM.md](05_EVIDENCIAS_SCRUM.md) §2.1) son simulaciones. Los cambios, commits y pruebas citados son reales. Cada solicitud está registrada como Issue con la etiqueta `cambio`.
+
+| ID | Fecha solicitud | Cambio | Tipo | Estado | Aprobado por | Fecha aprobación | Issue |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CC-01 | | SQLite en lugar de PostgreSQL | Tecnología | Implementado · aprobado | Patrocinador (rol simulado) | 06/11/2026 (Sprint Review 2, simulada) | [#18](https://github.com/Cepm0/AgroTrackCR/issues/18) |
+| CC-02 | 27/10/2026 (commit `6ec1e37`) | Módulo de animales | Alcance (ampliación) | Implementado · aprobado | Patrocinador (rol simulado) | 06/11/2026 (Sprint Review 2, simulada) | [#19](https://github.com/Cepm0/AgroTrackCR/issues/19) |
+| CC-03 | 06/12/2026 (commit `90fa961`) | Pruebas migradas a Vitest + Supertest | Proceso / herramientas | Implementado · aprobado | Patrocinador (rol simulado) | 04/12/2026 (Sprint Review 4, simulada) | [#20](https://github.com/Cepm0/AgroTrackCR/issues/20) |
+| CC-04 | | Refinamiento de historias HU-02, HU-08 y HU-10 | Requisitos | Implementado · aprobado | Patrocinador (rol simulado) | 06/11/2026 (Sprint Review 2, simulada) | [#21](https://github.com/Cepm0/AgroTrackCR/issues/21) |
+| CC-05 | | Roles: solo productor en el MVP | Alcance (reducción) | Implementado · aprobado | Patrocinador (rol simulado) | 06/11/2026 (Sprint Review 2, simulada) | [#22](https://github.com/Cepm0/AgroTrackCR/issues/22) |
 
 ## 3. Detalle de cada solicitud
 
@@ -38,7 +40,7 @@ Estados: Solicitado · En análisis · Aprobado · Rechazado · Diferido · Impl
 | Impacto en despliegue | El alojamiento necesita disco persistente para conservar el archivo; en un plan gratuito sin disco los datos se pierden al reiniciar (ver [07_DESPLIEGUE_SEGURIDAD.md](07_DESPLIEGUE_SEGURIDAD.md)). |
 | Impacto en documentos | README, ARQUITECTURA.md §1, ANALISIS_BRECHAS.md §2 (ya actualizados). |
 | Riesgo residual | Si el proyecto continuara, migrar a PostgreSQL: las consultas usan SQL estándar y parámetros, por lo que el cambio se limita a la capa de acceso a datos. |
-| Decisión | ⏳ Aprobado / Rechazado · fecha · firma del Product Owner |
+| Decisión | Aprobado por el patrocinador (rol simulado) · 06/11/2026, Sprint Review del Sprint 2 (simulada) · Issue [#18](https://github.com/Cepm0/AgroTrackCR/issues/18) |
 | Evidencia | ⏳ minuta o captura |
 
 ### CC-02 · Ampliación: registro e historial de animales
@@ -52,7 +54,7 @@ Estados: Solicitado · En análisis · Aprobado · Rechazado · Diferido · Impl
 | Impacto en cronograma | ⏳ horas invertidas |
 | Impacto en calidad | Nuevas tablas `animals` y `animal_events` creadas sin modificar las existentes; pruebas de integración y de navegador propias; la cobertura del servidor se mantiene en 100 % de sentencias. |
 | Historias nuevas propuestas | **HU-13** Como productor quiero registrar los animales de mi finca para identificarlos. **HU-14** Como productor quiero anotar los eventos sanitarios y de manejo de cada animal para consultar su historial. **HU-15** Como productor quiero descargar el historial de un animal. ⏳ confirmar con el Product Owner y agregar criterios Dado/Cuando/Entonces. |
-| Decisión | ⏳ |
+| Decisión | Aprobado por el patrocinador (rol simulado) · 06/11/2026, Sprint Review del Sprint 2 (simulada) · Issue [#19](https://github.com/Cepm0/AgroTrackCR/issues/19) |
 | Evidencia | Commit `6ec1e37`; capturas `10-demo-panel.png` y `11-animales-listado.png` |
 
 ### CC-03 · Migración de pruebas de `node:test` a Vitest + Supertest
@@ -62,7 +64,7 @@ Estados: Solicitado · En análisis · Aprobado · Rechazado · Diferido · Impl
 | Cambio | Las pruebas iniciales (`tests/api.test.js`, `tests/validation.test.js`, `tests/animals.test.js`) se reemplazaron por `tests/unit/` y `tests/integration/` con Vitest y Supertest. |
 | Motivo | Alinear el proyecto con las herramientas comprometidas en el primer entregable y obtener cobertura con V8. |
 | Impacto | Solo pruebas y pipeline; de 3 archivos a 153 casos automatizados de Vitest. |
-| Decisión | ⏳ |
+| Decisión | Aprobado por el patrocinador (rol simulado) · 04/12/2026, Sprint Review del Sprint 4 (simulada) · Issue [#20](https://github.com/Cepm0/AgroTrackCR/issues/20) |
 | Evidencia | Commit `90fa961` |
 
 ### CC-04 · Refinamiento de historias de usuario
@@ -76,6 +78,8 @@ Estados: Solicitado · En análisis · Aprobado · Rechazado · Diferido · Impl
 | HU-02 | ⏳ | Perfil obligatorio antes de registrar lotes y animales | Todo lote debe quedar asociado a una finca |
 | | | | |
 
+**Decisión:** aprobado por el patrocinador (rol simulado) · 06/11/2026, Sprint Review del Sprint 2 (simulada) · Issue [#21](https://github.com/Cepm0/AgroTrackCR/issues/21).
+
 Cada fila se actualiza también en el backlog (GitHub Projects o el tablero que usen) y en la matriz de [PRUEBAS.md](../PRUEBAS.md) §5.
 
 ### CC-05 · Roles limitados al productor
@@ -86,7 +90,7 @@ Cada fila se actualiza también en el backlog (GitHub Projects o el tablero que 
 | Cambio | El MVP implementa un único rol (productor). No hay administrador de la APIV. |
 | Motivo | Ninguna de las 12 historias define acciones para otro rol. |
 | Impacto | Sin impacto en las historias; queda como mejora futura. |
-| Decisión | ⏳ |
+| Decisión | Aprobado por el patrocinador (rol simulado) · 06/11/2026, Sprint Review del Sprint 2 (simulada) · Issue [#22](https://github.com/Cepm0/AgroTrackCR/issues/22) |
 
 ## 4. Evidencia que hay que conservar
 
