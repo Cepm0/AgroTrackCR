@@ -3,13 +3,16 @@ import {animalRoutes} from './animals.js';
 import {validDate,positiveQuantity} from './validation.js';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual, randomUUID } from 'node:crypto';
-export function createApp(filename = ':memory:') {
+// DEF-04/05: política de contenido compatible con la interfaz compilada (sin scripts ni estilos en línea ni recursos externos).
+export const CONTENT_SECURITY_POLICY="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+export function createApp(filename = ':memory:', {csp = true} = {}) {
  const db = new DatabaseSync(filename); db.exec(`PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,name TEXT,password TEXT,profile TEXT); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id TEXT,expires INTEGER); CREATE TABLE IF NOT EXISTS lots(id TEXT PRIMARY KEY,user_id TEXT,data TEXT); CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,lot_id TEXT,user_id TEXT,data TEXT);`);
  const app=express(); app.disable('x-powered-by');
  // DEF-03: detrás de un proxy HTTPS (Render, Railway, Fly.io, Nginx) TRUST_PROXY permite que req.protocol y req.ip reflejen al cliente real.
  const trustProxy=process.env.TRUST_PROXY;if(trustProxy)app.set('trust proxy',/^\d+$/.test(trustProxy)?Number(trustProxy):trustProxy);
  app.use(express.json({limit:'40kb'}));
- app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin'); if(req.method!=='GET' && req.headers.origin && req.headers.origin!==`${req.protocol}://${req.headers.host}`)return res.status(403).json({error:'Origen no permitido.'});next();});
+ // DEF-04, DEF-05 y DEF-06: cabeceras de seguridad. La CSP se omite solo en desarrollo, porque Vite inyecta scripts en línea. HSTS solo con HTTPS (SECURE_COOKIES=true).
+ app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');if(csp)res.setHeader('Content-Security-Policy',CONTENT_SECURITY_POLICY);if(process.env.SECURE_COOKIES==='true')res.setHeader('Strict-Transport-Security','max-age=31536000'); if(req.method!=='GET' && req.headers.origin && req.headers.origin!==`${req.protocol}://${req.headers.host}`)return res.status(403).json({error:'Origen no permitido.'});next();});
  const fail=(res,message,status=400)=>res.status(status).json({error:message});
  const text=(v,max=150)=>typeof v==='string' && v.trim().length>0 && v.trim().length<=max;
  const hash=(p,salt=randomBytes(16).toString('hex'))=>salt+':'+scryptSync(p,salt,64).toString('hex');
@@ -33,4 +36,10 @@ export function createApp(filename = ':memory:') {
  app.use('/api',(req,res)=>fail(res,'Recurso no encontrado.',404));
  app.use((err,req,res,next)=>{if(err.type==='entity.too.large')return fail(res,'La solicitud es demasiado grande.',413);console.error(err.message);res.status(err.type==='entity.parse.failed'?400:500).json({error:err.type==='entity.parse.failed'?'Solicitud inválida.':'No fue posible completar la operación.'});});
  return {app,db};
+}
+
+// DEF-06: sirve la interfaz compilada y responde 404 con texto propio. Sin esto, la página 404 de Express reemplazaba la CSP por "default-src 'none'" sin frame-ancestors ni form-action.
+export function serveClient(app, dir = 'dist') {
+ app.use(express.static(dir));
+ app.use((_req,res)=>res.status(404).type('text/plain').send('No encontrado.'));
 }

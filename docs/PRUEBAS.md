@@ -128,7 +128,7 @@ Los identificadores de caso aparecen en el nombre de cada prueba, así que se pu
 | HU-10 | Descargar archivo legible | Navegador: descarga `.txt` y comprobación de su contenido | Sistema |
 | HU-11 | Acceso con credenciales correctas; rechazo en caso contrario | IT-AUTH-01 a 10; navegador: registro y cierre de sesión | Integración, sistema |
 | HU-12 | Denegar acceso a registros de otro productor | IT-SEG-01, 02, 03; navegador: `security.spec.js` | Integración, sistema (seguridad) |
-| RNF seguridad | Sesión obligatoria, CSRF, entradas mal formadas, cabeceras | IT-SEG-04 a 09; navegador: base no descargable | Integración, sistema |
+| RNF seguridad | Sesión obligatoria, CSRF, entradas mal formadas, cabeceras (CSP, anti-clickjacking, Permissions-Policy, HSTS) | IT-SEG-04 a 14; navegador: base no descargable; OWASP ZAP baseline | Integración, sistema |
 | RNF despliegue | Funcionar detrás de un proxy HTTPS; errores JSON coherentes en la API | IT-DEP-01 a 05 | Integración |
 | RNF usabilidad | Interfaz utilizable a 390 px sin desbordamiento | Navegador: vista móvil (flujo y animales) | Sistema; aceptación humana pendiente |
 | AN-01 | Finca obligatoria; registrar y editar animal; identificación única | IT-AN-01 a 04; navegador: animales | Integración, sistema |
@@ -193,6 +193,9 @@ La cobertura por líneas es poco informativa en este proyecto, porque cada ruta 
 | OBS-01 | Exploración manual | Baja | En modo desarrollo, Vite sirve el código fuente del servidor (por ejemplo `/server/app.js`). No contiene secretos y en producción solo se sirve `dist/`. | Abierta. Opcional: añadir `'**/server/**'` a `fs.deny` en `server/index.js`. |
 | DEF-03 | Revisión estática previa al despliegue; IT-DEP-01/02/03 | Alta (bloquea el despliegue) | Detrás de un proxy HTTPS, Express veía `req.protocol` = `http` y el control de origen rechazaba con **403** todo POST/PUT enviado desde `https://` (registro, inicio de sesión y formularios). | Corregido en `server/app.js`: variable `TRUST_PROXY` (p. ej. `1`). Repruebas IT-DEP-01 a 03 aprobadas el 12/12/2026. |
 | OBS-02 | Revisión estática; IT-DEP-04/05 | Baja | Con sesión iniciada, una ruta `/api` inexistente respondía **200** con el HTML de la SPA en lugar de un error JSON. | Corregido: responde 404 `Recurso no encontrado.` Repruebas IT-DEP-04 y 05 aprobadas el 12/12/2026. |
+| DEF-04 | OWASP ZAP baseline local (13/12/2026), alerta 10038; IT-SEG-10 | Media | El servidor no enviaba `Content-Security-Policy` en `/`. | Corregido en `server/app.js`: CSP `default-src 'self'` compatible con la interfaz compilada (en desarrollo se omite porque Vite inyecta scripts en línea, IT-SEG-14). Reprueba: IT-SEG-10 y ZAP local sin la alerta el 13/12/2026. |
+| DEF-05 | OWASP ZAP baseline local (13/12/2026), alerta 10020; IT-SEG-11 | Media | Faltaba una cabecera anti-clickjacking: la aplicación podía cargarse dentro de un marco de otro sitio. | Corregido: `X-Frame-Options: DENY` y `frame-ancestors 'none'` en la CSP. Reprueba: IT-SEG-11 y ZAP local sin la alerta el 13/12/2026. |
+| DEF-06 | OWASP ZAP baseline local (13/12/2026), alerta 10055 en `/robots.txt` y `/sitemap.xml`; IT-SEG-12 | Media | En una ruta inexistente de la interfaz, la página 404 de Express reemplazaba la CSP por `default-src 'none'`, sin `frame-ancestors` ni `form-action`. | Corregido: `serveClient()` en `server/app.js` sirve `dist/` y responde 404 con texto propio, conservando la CSP completa. Reprueba: IT-SEG-12 y ZAP local sin la alerta el 13/12/2026. |
 
 ## 9. Ampliación: animales
 
