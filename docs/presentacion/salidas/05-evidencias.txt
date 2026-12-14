@@ -1,0 +1,15 @@
+
+> agrotrack-cr@1.0.0 evidencias
+> playwright test --config scripts/evidencias/playwright.evidencias.config.js
+
+[WebServer] (node:19476) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+  ok 1 scripts\evidencias\capturas.spec.js:10:1 › capturas del flujo del productor (T1–T5 del guion de aceptación) (19.8s)
+  ok 2 scripts\evidencias\capturas.spec.js:64:1 › capturas del módulo de animales (CC-02) (5.5s)
+  ok 3 scripts\evidencias\capturas.spec.js:74:1 › captura de control de acceso: lote de otro productor responde 404 (HU-12) (716ms)
+
+  3 passed (30.9s)
+EXIT=0

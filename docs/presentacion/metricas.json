@@ -1,0 +1,370 @@
+{
+ "generado": "2026-12-14T01:36:11.974Z",
+ "rama": {
+  "nombre": "presentacion/evidencias",
+  "base": "origin/qa/entrega-final",
+  "commit_base": "3713410",
+  "nota": "main (90fa961) todavía no contiene docs/entrega-final; ni el PR #1 ni qa/entrega-final están combinados"
+ },
+ "entorno": {
+  "so": "Windows 11",
+  "node": "v22.22.0",
+  "playwright": "1.64.1",
+  "fecha_medicion": "2026-12-13"
+ },
+ "pruebas": {
+  "unitarias": {
+   "total": 39,
+   "aprobadas": 39,
+   "fuente": "tests/unit · salidas/01-test-coverage.txt"
+  },
+  "integracion": {
+   "total": 114,
+   "aprobadas": 114,
+   "por_archivo": {
+    "tests/integration/animals.test.js": 23,
+    "tests/integration/auth.test.js": 13,
+    "tests/integration/deploy.test.js": 5,
+    "tests/integration/events-reports.test.js": 23,
+    "tests/integration/profile-lots.test.js": 28,
+    "tests/integration/security.test.js": 22
+   },
+   "fuente": "tests/integration · salidas/01-test-coverage.txt"
+  },
+  "vitest_total": {
+   "total": 153,
+   "aprobadas": 153,
+   "fuente": "salidas/01-test-coverage.txt"
+  },
+  "sistema_playwright": {
+   "total": 5,
+   "aprobadas": 4,
+   "fallidas": 1,
+   "detalle_fallo": "workflow.spec.js:22 falla solo en Windows por la ruta /@fsC:\\... (DEF-07, corregido en la rama fix/DEF-07-prueba-ruta-windows, sin combinar). En CI (Linux) pasa 5/5: ejecución 49191025563.",
+   "fuente": "salidas/02-test-e2e.txt"
+  },
+  "aceptacion_manual": {
+   "pasos_guion": 9,
+   "ejecutados": 0,
+   "estado": "⏳ pendiente (sesiones con productores)",
+   "fuente": "docs/PRUEBAS.md §6; 01_VALIDACION_USUARIOS.md"
+  },
+  "automatizadas_aprobadas_pct": {
+   "valor": 99.37,
+   "formula": "(153 + 4) ÷ (153 + 5) × 100",
+   "fuente": "salidas 01 y 02"
+  }
+ },
+ "cobertura_servidor": {
+  "sentencias_pct": 100,
+  "ramas_pct": 98.54,
+  "funciones_pct": 100,
+  "lineas_pct": 100,
+  "ramas_fraccion": "203/206 (06_METRICAS.md §1, misma suite)",
+  "nota": "La cobertura por líneas no es indicador (H-02).",
+  "fuente": "salidas/01-test-coverage.txt"
+ },
+ "seguridad": {
+  "npm_audit": {
+   "info": 0,
+   "low": 0,
+   "moderate": 0,
+   "high": 0,
+   "critical": 0,
+   "total": 0,
+   "fuente": "salidas/03-npm-audit.json"
+  },
+  "zap_local": {
+   "alcance": "App local en modo producción (http://127.0.0.1:3200), ZAP 2.17.1, procedimiento baseline (rastreo + pasivo), 13/12/2026. No es el despliegue.",
+   "antes": [
+    {
+     "alerta": "CSP: Failure to Define Directive with No Fallback",
+     "plugin": "10055",
+     "riesgo": "Medium",
+     "instancias": 2
+    },
+    {
+     "alerta": "Content Security Policy (CSP) Header Not Set",
+     "plugin": "10038",
+     "riesgo": "Medium",
+     "instancias": 1
+    },
+    {
+     "alerta": "Missing Anti-clickjacking Header",
+     "plugin": "10020",
+     "riesgo": "Medium",
+     "instancias": 1
+    },
+    {
+     "alerta": "Modern Web Application",
+     "plugin": "10109",
+     "riesgo": "Informational",
+     "instancias": 1
+    }
+   ],
+   "despues": [
+    {
+     "alerta": "Modern Web Application",
+     "plugin": "10109",
+     "riesgo": "Informational",
+     "instancias": 1
+    }
+   ],
+   "fuente": "docs/evidencias/seguridad/2026-12-13_seguridad_zap-local-*.json en la rama fix/DEF-04-cabeceras (sin combinar)"
+  },
+  "zap_despliegue": "⏳ pendiente: no hay URL pública"
+ },
+ "build": {
+  "resultado": "aprobado",
+  "fuente": "salidas/04-build.txt"
+ },
+ "defectos": {
+  "registrados": [
+   {
+    "id": "DEF-01",
+    "severidad": "Media",
+    "origen": "Pruebas automatizadas",
+    "modulo": "API: manejo de errores",
+    "estado": "Corregido y reprobado (IT-SEG-08)"
+   },
+   {
+    "id": "DEF-02",
+    "severidad": "Baja (prueba)",
+    "origen": "Pruebas automatizadas",
+    "modulo": "Suite de pruebas: portabilidad",
+    "estado": "Corregido"
+   },
+   {
+    "id": "OBS-01",
+    "severidad": "Baja",
+    "origen": "Exploración manual",
+    "modulo": "Servidor de desarrollo (Vite)",
+    "estado": "Abierta"
+   },
+   {
+    "id": "DEF-03",
+    "severidad": "Alta",
+    "origen": "Revisión estática",
+    "modulo": "Seguridad HTTP / despliegue",
+    "estado": "Corregido y reprobado (IT-DEP-01..03)"
+   },
+   {
+    "id": "OBS-02",
+    "severidad": "Baja",
+    "origen": "Revisión estática",
+    "modulo": "API: manejo de errores",
+    "estado": "Corregido y reprobado (IT-DEP-04/05)"
+   },
+   {
+    "id": "DEF-04",
+    "severidad": "Media",
+    "origen": "OWASP ZAP",
+    "modulo": "Seguridad HTTP / despliegue",
+    "estado": "Corregido en fix/DEF-04-cabeceras (IT-SEG-10), PR sin abrir"
+   },
+   {
+    "id": "DEF-05",
+    "severidad": "Media",
+    "origen": "OWASP ZAP",
+    "modulo": "Seguridad HTTP / despliegue",
+    "estado": "Corregido en fix/DEF-04-cabeceras (IT-SEG-11), PR sin abrir"
+   },
+   {
+    "id": "DEF-06",
+    "severidad": "Media",
+    "origen": "OWASP ZAP",
+    "modulo": "Seguridad HTTP / despliegue",
+    "estado": "Corregido en fix/DEF-04-cabeceras (IT-SEG-12), PR sin abrir"
+   },
+   {
+    "id": "DEF-07",
+    "severidad": "Baja (prueba)",
+    "origen": "Pruebas automatizadas",
+    "modulo": "Suite de pruebas: portabilidad",
+    "estado": "Corregido en fix/DEF-07-prueba-ruta-windows, PR sin abrir"
+   }
+  ],
+  "fuente": "docs/PRUEBAS.md §8 de qa/entrega-final (DEF-01..03, OBS-01..02) y de las ramas fix/* (DEF-04..07)",
+  "pruebas_cruzadas": "⏳",
+  "usabilidad": "⏳",
+  "DRE": "⏳ requiere defectos del otro grupo y de usuarios"
+ },
+ "github": {
+  "consultado": "2026-12-14T01:32:49.782Z",
+  "fuente": "API pública de GitHub (gh no instalado) y git log",
+  "ramas": {
+   "total": 5,
+   "nombres": [
+    "feature/ci-cd",
+    "fix/DEF-04-cabeceras",
+    "fix/DEF-07-prueba-ruta-windows",
+    "main",
+    "qa/entrega-final"
+   ]
+  },
+  "prs": {
+   "total": 1,
+   "abiertos": 1,
+   "combinados": 0,
+   "con_aprobacion": 0,
+   "detalle": [
+    {
+     "numero": 1,
+     "titulo": "Automatizar verificación y entrega de AgroTrack CR con GitHub Actions",
+     "autor": "Cepm0",
+     "estado": "open",
+     "combinado": false,
+     "base": "main",
+     "head": "feature/ci-cd",
+     "aprobaciones": []
+    }
+   ]
+  },
+  "ejecuciones_pipeline": {
+   "total": 12,
+   "aprobadas": 11,
+   "fallidas": 1,
+   "aprobadas_pct": 91.7,
+   "ultima": {
+    "id": 49191025563,
+    "flujo": "CI AgroTrack CR",
+    "evento": "pull_request",
+    "rama": "feature/ci-cd",
+    "estado": "completed",
+    "conclusion": "success",
+    "fecha": "2026-12-14T01:20:16Z"
+   },
+   "detalle": [
+    {
+     "id": 49191025563,
+     "flujo": "CI AgroTrack CR",
+     "evento": "pull_request",
+     "rama": "feature/ci-cd",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-14T01:20:16Z"
+    },
+    {
+     "id": 49191017813,
+     "flujo": "CI AgroTrack CR",
+     "evento": "push",
+     "rama": "feature/ci-cd",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-14T01:20:12Z"
+    },
+    {
+     "id": 49190138648,
+     "flujo": "CI AgroTrack CR",
+     "evento": "push",
+     "rama": "fix/DEF-07-prueba-ruta-windows",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-14T01:12:30Z"
+    },
+    {
+     "id": 49189891927,
+     "flujo": "CI AgroTrack CR",
+     "evento": "push",
+     "rama": "fix/DEF-04-cabeceras",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-14T01:10:22Z"
+    },
+    {
+     "id": 49024297524,
+     "flujo": "CI AgroTrack CR",
+     "evento": "push",
+     "rama": "qa/entrega-final",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-12T20:46:48Z"
+    },
+    {
+     "id": 48712087374,
+     "flujo": "CI AgroTrack CR",
+     "evento": "pull_request",
+     "rama": "feature/ci-cd",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-11T04:17:17Z"
+    },
+    {
+     "id": 48712082026,
+     "flujo": "CI AgroTrack CR",
+     "evento": "push",
+     "rama": "feature/ci-cd",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-11T04:17:15Z"
+    },
+    {
+     "id": 48707311680,
+     "flujo": "CI AgroTrack CR",
+     "evento": "pull_request",
+     "rama": "feature/ci-cd",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-11T03:38:34Z"
+    },
+    {
+     "id": 48707305968,
+     "flujo": "CI AgroTrack CR",
+     "evento": "push",
+     "rama": "feature/ci-cd",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-11T03:38:31Z"
+    },
+    {
+     "id": 48707154925,
+     "flujo": "CI AgroTrack CR",
+     "evento": "pull_request",
+     "rama": "feature/ci-cd",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-11T03:37:16Z"
+    },
+    {
+     "id": 48707123853,
+     "flujo": "CI AgroTrack CR",
+     "evento": "push",
+     "rama": "feature/ci-cd",
+     "estado": "completed",
+     "conclusion": "success",
+     "fecha": "2026-12-11T03:37:01Z"
+    },
+    {
+     "id": 48707033298,
+     "flujo": "CI AgroTrack CR",
+     "evento": "push",
+     "rama": "feature/ci-cd",
+     "estado": "completed",
+     "conclusion": "failure",
+     "fecha": "2026-12-11T03:36:17Z"
+    }
+   ]
+  },
+  "issues": 0,
+  "commits_main_via_pr": {
+   "valor": 0,
+   "de": 4,
+   "pct": 0,
+   "nota": "main tiene 4 commits y ningún merge"
+  },
+  "commits_por_autor_todas_las_ramas": {
+   "Isaac Castillo": 18,
+   "Idalmy Monge Montero": 5,
+   "IsaacCH05": 4,
+   "AndrewDrew20": 2,
+   "Cepm0": 1,
+   "total": 30,
+   "nota": "git shortlog --remotes=origin. Isaac Castillo e IsaacCH05 podrían ser la misma persona con dos identidades de git (⏳ confirmar). Los 4 commits de IsaacCH05 llevan coautoría de Claude."
+  },
+  "commits_por_autor_main": {
+   "Idalmy Monge Montero": 2,
+   "AndrewDrew20": 1,
+   "Cepm0": 1
+  }
+ }
+}

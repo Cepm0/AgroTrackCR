@@ -1,0 +1,42 @@
+[WebServer] (node:33236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+  ok 1 tests\browser\animals.spec.js:3:1 › animal registration, duplicate validation, history, editing, report and persistence (16.8s)
+  ok 2 tests\browser\security.spec.js:3:1 › HU-12: un productor no ve ni puede abrir los lotes de otro productor (3.4s)
+  ok 3 tests\browser\workflow.spec.js:3:1 › productor: registro, finca, lote, cosecha, reporte, persistencia y cierre (7.7s)
+  ok 4 tests\browser\workflow.spec.js:20:1 › demo privada con ejemplos y búsqueda sin coincidencias (2.0s)
+  x  5 tests\browser\workflow.spec.js:22:1 › la base de datos no se sirve como un archivo público (69ms)
+
+
+  1) tests\browser\workflow.spec.js:22:1 › la base de datos no se sirve como un archivo público ────
+
+    Error: /@fs<repo>/data/agrotrack.sqlite
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 404]
+
+      20 | test('demo privada con ejemplos y búsqueda sin coincidencias',async({page})=>{await page.goto('/');await page.getByRole('button',{name:'Explorar con datos de ejemplo'}).click();await expect(page.getByRole('heading',{name:'Hola, Gabriel'})).toBeVisible();await expect(page.getByText('Lote El Roble',{exact:true})).toBeVisible();await page.screenshot({path:'test-results/demo-desktop.png',fullPage:true});await page.getByRole('button',{name:'Mis lotes',exact:false}).first().click();await page.getByRole('textbox',{name:'Buscar',exact:true}).fill('inexistente');await expect(page.getByRole('heading',{name:'No hay coincidencias'})).toBeVisible();});
+      21 |
+    > 22 | test('la base de datos no se sirve como un archivo público',async({request})=>{for(const path of ['/data/agrotrack.sqlite','/data/e2e.sqlite',`/@fs${process.cwd()}/data/agrotrack.sqlite`,`/@fs${process.cwd()}/data/e2e.sqlite`]){const r=await request.get(path);expect([403,404],path).toContain(r.status());expect((await r.body()).subarray(0,15).toString()).not.toBe('SQLite format 3');}});
+         |                                                                                                                                                                                                                                                                                            ^
+      23 |
+        at <repo>\tests\browser\workflow.spec.js:22:284
+
+    Error Context: test-results\playwright\workflow-la-base-de-datos--788f7-rve-como-un-archivo-público\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\playwright\workflow-la-base-de-datos--788f7-rve-como-un-archivo-público\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\playwright\workflow-la-base-de-datos--788f7-rve-como-un-archivo-público\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\browser\workflow.spec.js:22:1 › la base de datos no se sirve como un archivo público ─────
+  4 passed (35.8s)
+EXIT=1

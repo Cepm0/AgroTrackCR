@@ -1,0 +1,41 @@
+
+> agrotrack-cr@1.0.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 <repo>
+      Coverage enabled with v8
+
+(node:21752) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30972) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38088) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32088) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16292) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  7 passed (7)
+      Tests  153 passed (153)
+   Start at  19:29:48
+   Duration  5.40s (tests 78%, import 18%, worker 2%, transform 2%)
+
+ % Coverage report from v8
+---------------|---------|----------|---------|---------|-------------------
+File           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------|---------|----------|---------|---------|-------------------
+All files      |     100 |    98.54 |     100 |     100 |                   
+ app.js        |     100 |    97.39 |     100 |     100 | 10,34             
+---------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 213/213 )
+Branches     : 98.54% ( 203/206 )
+Functions    : 100% ( 43/43 )
+Lines        : 100% ( 60/60 )
+================================================================================
+EXIT=0
