@@ -59,21 +59,24 @@ Conteo de [ANALISIS_BRECHAS.md](../ANALISIS_BRECHAS.md) §3 al 6/12/2026: **41 e
 | 06/12/2026 | 15 | 12 | 14 | 37 % |
 | Cierre | ⏳ | ⏳ | ⏳ | ⏳ |
 
+**Hitos a tiempo** (Acta §16): 2 de 6 al 13/12 (H1 y H5) = **33 %**; meta ≥ 90 %. Detalle en [05_EVIDENCIAS_SCRUM.md](05_EVIDENCIAS_SCRUM.md) §2.
+
 ## 5. Valor ganado (EVM)
 
-Requiere el presupuesto en horas o colones del cronograma de 15 semanas (WBS 1.1.1.2) y las horas reales del equipo. ⏳ Completar con datos reales.
+Línea base del Acta Constitutiva §18: BAC = **USD 7,200** (480 h × USD 15, tarifa académica de referencia, sin contingencia), distribuido en proporción a las semanas de cada sprint. **El avance real y las horas son datos simulados** para el ejercicio académico, coherentes con el seguimiento de [05_EVIDENCIAS_SCRUM.md](05_EVIDENCIAS_SCRUM.md) §2. El corte del 13/12 prorratea la mitad del Sprint 5 en el PV.
 
-| Sigla | Significado | Cómo obtenerlo | Valor |
-| --- | --- | --- | --- |
-| BAC | Presupuesto total | Suma del presupuesto del cronograma | |
-| PV | Valor planificado a la fecha de corte | Presupuesto de las tareas que debían estar terminadas | |
-| EV | Valor ganado | Presupuesto de las tareas realmente terminadas (por WBS: 100 % si ✅, 50 % si 🟡, 0 % si ❌) | |
-| AC | Costo real | Horas reales registradas × costo por hora | |
-| SV | Variación del cronograma | EV − PV | |
-| CV | Variación del costo | EV − AC | |
-| SPI | Índice de desempeño del cronograma | EV ÷ PV (≥ 1 = a tiempo) | |
-| CPI | Índice de desempeño del costo | EV ÷ AC (≥ 1 = bajo presupuesto) | |
-| EAC | Estimación al terminar | BAC ÷ CPI | |
+| Corte | Fecha | PV acumulado (USD) | Avance real | EV (USD) | Horas del sprint | AC acumulado (USD) | SV | CV | SPI | CPI |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sprint 0 | 09/10 | 2,400 | 33 % | 2,400 | 150 | 2,250 | 0 | 150 | 1.00 | 1.07 |
+| Sprint 1 | 23/10 | 3,360 | 44 % | 3,168 | 60 | 3,150 | −192 | 18 | 0.94 | 1.01 |
+| Sprint 2 | 06/11 | 4,320 | 55 % | 3,960 | 80 | 4,350 | −360 | −390 | 0.92 | 0.91 |
+| Sprint 3 | 20/11 | 5,280 | 63 % | 4,536 | 40 | 4,950 | −744 | −414 | 0.86 | 0.92 |
+| Sprint 4 | 04/12 | 6,240 | 72 % | 5,184 | 56 | 5,790 | −1,056 | −606 | 0.83 | 0.90 |
+| Corte | 13/12 | 6,720 | 78 % | 5,616 | 48 | 6,510 | −1,104 | −894 | 0.84 | 0.86 |
+
+Fórmulas (Acta §18, Tabla 19): EV = avance × BAC · AC = horas × USD 15 · SV = EV − PV · CV = EV − AC · SPI = EV ÷ PV · CPI = EV ÷ AC. **EAC** = BAC ÷ CPI = 7,200 ÷ 0.86 ≈ **USD 8,346**, por encima del total con contingencia (USD 7,920).
+
+**Interpretación.** El SPI está bajo la meta de 0.90 desde el Sprint 3 (dos sprints seguidos), lo que según el Acta §16 se registra como riesgo materializado y exige un plan de acción: concentrar el Sprint 5 en validación, despliegue y cierre, y dejar fuera de alcance cualquier mejora no crítica (por ejemplo, H-02 y H-04). El CPI cae porque el Sprint 2 consumió horas en desarrollo adelantado y el Sprint 5 en retrabajo de verificación.
 
 ## 6. Criterios de liberación
 
