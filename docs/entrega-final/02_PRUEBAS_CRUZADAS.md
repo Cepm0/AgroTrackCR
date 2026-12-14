@@ -23,12 +23,12 @@ Dos direcciones de trabajo, cada una con su evidencia:
 
 Flujo para cada defecto: **registrar → clasificar → corregir en una rama `fix/DEF-xx` → PR revisado → reprobar → cerrar**. Abrir un Issue en GitHub por defecto y mencionar el número en el commit (`Corregir DEF-04 … (#12)`) para que la trazabilidad quede en el repositorio.
 
-Numerar a partir de **DEF-04** (DEF-01 a DEF-03 ya existen en [PRUEBAS.md](../PRUEBAS.md) §8).
+Numerar a partir del **siguiente DEF libre** en [PRUEBAS.md](../PRUEBAS.md) §8 (DEF-04 a DEF-06 los encontró OWASP ZAP el 13/12/2026).
 
 | ID | Issue | Reportado por | Historia / caso | Descripción | Severidad propuesta | Severidad acordada | ¿Es defecto? | Commit de corrección | Reprueba (fecha, resultado) | Estado |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DEF-04 | | | | | | | | | | |
-| DEF-05 | | | | | | | | | | |
+| DEF-xx | | | | | | | | | | |
+| DEF-xx | | | | | | | | | | |
 
 **Si un hallazgo no se acepta** (comportamiento esperado, fuera de alcance o duplicado), dejarlo en la tabla con "¿Es defecto? = No" y el motivo. No se borra.
 

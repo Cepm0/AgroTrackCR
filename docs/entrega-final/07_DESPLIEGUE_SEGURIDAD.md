@@ -83,11 +83,20 @@ La revisión estática (H-03) anticipa estas alertas, porque el servidor solo en
 4. Redesplegar, volver a ejecutar ZAP y guardar `zap-despues.*`.
 5. Las alertas que se acepten sin corregir se documentan con su justificación.
 
-### 5.4 Resultados ⏳
+### 5.4 Resultados
+
+**Ejecución local preliminar (13/12/2026).** Como todavía no hay despliegue, se escaneó la aplicación local en modo producción (`NODE_ENV=production`, `http://127.0.0.1:3200`, sin HTTPS). Docker no arrancaba en el equipo, así que se usó ZAP 2.17.1 multiplataforma en modo daemon, con el mismo procedimiento del *baseline*: rastreo de 1 minuto y análisis pasivo, sin ataques. Informes: `docs/evidencias/seguridad/2026-12-13_seguridad_zap-local-antes.*` y `2026-12-13_seguridad_zap-local-despues.*`.
 
 | Alerta | Riesgo | Instancias (antes) | Acción | Instancias (después) | Estado |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+| Content Security Policy (CSP) Header Not Set (10038) | Medio | 1 | DEF-04: cabecera `Content-Security-Policy` | 0 | Corregido (rama `fix/DEF-04-cabeceras`) |
+| Missing Anti-clickjacking Header (10020) | Medio | 1 | DEF-05: `X-Frame-Options: DENY` y `frame-ancestors 'none'` | 0 | Corregido (rama `fix/DEF-04-cabeceras`) |
+| CSP: Failure to Define Directive with No Fallback (10055) | Medio | 2 | DEF-06: 404 propio que conserva la CSP | 0 | Corregido (rama `fix/DEF-04-cabeceras`) |
+| Modern Web Application (10109) | Informativo | 1 | Ninguna: solo indica que la interfaz es una SPA | 1 | Aceptada |
+
+Además se agregaron `Permissions-Policy` y `Strict-Transport-Security` (esta última solo con `SECURE_COOKIES=true`). El escaneo local no puede evaluar HTTPS, HSTS ni la cookie `Secure`.
+
+**Ejecución sobre el despliegue ⏳:** pendiente de la URL pública (`zap-antes.*` y `zap-despues.*`).
 
 ## 6. Informe de seguridad (WBS 1.6.3.2)
 
