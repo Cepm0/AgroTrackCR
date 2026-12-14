@@ -48,7 +48,7 @@ La cobertura por líneas no se usa como indicador: cada ruta está en una sola l
 | Ejecuciones del pipeline aprobadas | aprobadas ÷ totales × 100 | ⏳ | GitHub → Actions |
 | Cumplimiento de sprints | historias terminadas ÷ comprometidas × 100, por sprint | ⏳ | [05_EVIDENCIAS_SCRUM.md](05_EVIDENCIAS_SCRUM.md) |
 | Impedimentos resueltos | resueltos ÷ registrados × 100 | ⏳ | Actividad 5 |
-| Cambios formalizados | cambios con aprobación ÷ cambios identificados | 0 de 5 (⏳) | [04_CONTROL_CAMBIOS.md](04_CONTROL_CAMBIOS.md) |
+| Cambios formalizados | cambios con aprobación ÷ cambios identificados | 5 de 5 (aprobación **simulada**, Issues #18 a #22) | [04_CONTROL_CAMBIOS.md](04_CONTROL_CAMBIOS.md) |
 
 ## 4. Cumplimiento del cronograma (entregables del WBS)
 
@@ -87,3 +87,48 @@ Fórmulas (Acta §18, Tabla 19): EV = avance × BAC · AC = horas × USD 15 · S
 | Cero defectos críticos abiertos | 0 | ✅ |
 | Sin vulnerabilidades altas o críticas | `npm audit` 0; ⏳ ZAP | ⏳ |
 | ≥ 80 % de tareas de usuario sin ayuda | ⏳ | ⏳ |
+
+## 7. Ficha de cada métrica
+
+Campos del curso (§11): objetivo, fuente, frecuencia, responsable e interpretación. Responsables según la matriz RACI: pruebas y defectos → **Andrew González Thorpe**; usabilidad → **Valery Barquero Noguera**; pipeline y repositorio → **Cristopher Porras Monge**; cronograma, valor ganado y cambios → **Isaac Castillo Hidalgo**.
+
+### 7.1 Producto (§1)
+
+| Métrica | Objetivo | Fuente | Frecuencia | Responsable | Interpretación |
+| --- | --- | --- | --- | --- | --- |
+| Cobertura de requisitos | Que cada historia tenga al menos un caso que la verifique | `PRUEBAS.md` §5; Issues `historia` (#3 a #17) | Al cambiar el backlog y en cada Sprint Review | Andrew | 100 % = ninguna historia sin prueba; menos del 100 % bloquea la liberación |
+| Casos automatizados aprobados | Confirmar que el producto cumple lo especificado | Vitest y Playwright (artefacto `evidencia-qa` del CI) | En cada push y PR (CI) | Andrew | ≥ 90 % cumple; un fallo en una prueba de regresión se registra como DEF |
+| Cobertura de sentencias del servidor | Medir cuánto código ejecutan las pruebas | `npm run test:coverage` (V8) | En cada PR | Andrew | Valor alto = poco código sin probar; no garantiza que las aserciones sean buenas |
+| Cobertura de ramas del servidor | Verificar que se prueban las decisiones (`if`, validaciones) | `npm run test:coverage` (V8) | En cada PR | Andrew | ≥ 80 % cumple; las ramas sin cubrir indican casos de error sin probar |
+| Cobertura de funciones del servidor | Detectar funciones nunca ejecutadas | `npm run test:coverage` (V8) | En cada PR | Andrew | Una función al 0 % es código muerto o falta un caso |
+| Vulnerabilidades en dependencias | Evitar componentes con vulnerabilidades conocidas | `npm audit` (paso del CI) | En cada push y antes de liberar | Andrew | Cualquier alta o crítica bloquea la liberación |
+| Alertas del escaneo dinámico | Detectar fallas de configuración en ejecución | OWASP ZAP baseline (`07_DESPLIEGUE_SEGURIDAD.md` §5) | Antes y después de cada despliegue | Andrew | 0 altas cumple; las medias se registran como DEF y se corrigen o se aceptan con justificación |
+| Controles de acceso probados | Asegurar el aislamiento entre productores (HU-12, RNF-02) | IT-SEG, IT-DEP y `security.spec.js` | En cada push (CI) | Andrew | Todos deben pasar; un solo fallo es un defecto de severidad alta |
+| Defectos críticos abiertos | Saber si hay algo que impide liberar | `PRUEBAS.md` §8; Issues `defecto` | Semanal y al liberar | Andrew | Debe ser 0 para liberar |
+| Efectividad (tareas sin ayuda) | Comprobar que un productor sin capacitación usa el MVP (RNF-01, OE-6) | Sesiones de `01_VALIDACION_USUARIOS.md` | Una vez por ronda de validación | Valery | ≥ 80 % cumple; las tareas con más ayudas orientan las mejoras de interfaz |
+| Satisfacción (SUS) | Medir la percepción de facilidad de uso | Cuestionario SUS de la actividad 1 | Una vez por ronda de validación | Valery | ≥ 68 es aceptable (promedio de la industria); menos indica rediseño |
+| Vista móvil sin desbordamiento | Verificar el uso en el celular del productor | Playwright a 390 px; `09-vista-movil.png` | Al cambiar la interfaz | Valery | Aprobada = sin desplazamiento horizontal ni controles cortados |
+| Compilación de producción | Asegurar que el producto se puede construir y desplegar | `npm run build` (paso del CI) | En cada push | Cristopher | Un fallo impide el despliegue |
+
+### 7.2 Defectos (§2)
+
+| Métrica | Objetivo | Fuente | Frecuencia | Responsable | Interpretación |
+| --- | --- | --- | --- | --- | --- |
+| Defectos registrados, por severidad y por origen | Conocer el volumen y dónde se encuentran los defectos | `PRUEBAS.md` §8; Issues `defecto` (#23 a #31) | Semanal | Andrew | Muchos defectos de una misma técnica muestran dónde invertir más pruebas |
+| Corregidos y reprobados | Confirmar que cada corrección se verificó | `PRUEBAS.md` §8 (columna de reprueba) | Al cerrar cada defecto | Andrew | Un defecto corregido sin reprueba no cuenta como cerrado |
+| Defectos de pruebas cruzadas y de usabilidad | Medir lo que encontraron otros (otro grupo y usuarios) | `02_PRUEBAS_CRUZADAS.md`; actividad 1 | Al cerrar cada actividad | Andrew (cruzadas) · Valery (usabilidad) | Muchos hallazgos externos indican huecos en las pruebas internas |
+| Eficiencia de eliminación de defectos (DRE) | Medir la eficacia de las pruebas del equipo | Conteos anteriores | Al cierre | Andrew | Cerca del 100 % = el equipo encontró casi todo antes que otros |
+| Tiempo medio de corrección | Medir la rapidez de respuesta | Fechas de apertura y cierre de los Issues `defecto` | Al cierre | Andrew | Un tiempo creciente indica cuellos de botella en la corrección |
+| Densidad de defectos | Comparar la calidad con el tamaño del código | Defectos ÷ sentencias (V8) | Al cierre | Andrew | Menor es mejor; compararla entre versiones, no entre proyectos distintos |
+
+### 7.3 Proceso, cronograma y costo (§3 a §5)
+
+| Métrica | Objetivo | Fuente | Frecuencia | Responsable | Interpretación |
+| --- | --- | --- | --- | --- | --- |
+| Cambios revisados por pares (OE-4) | Verificar que el código entra con revisión | GitHub → Pull requests | En cada Sprint Review | Cristopher | Meta del Acta (OE-4): 100 % de los cambios con revisión por pares; los commits directos a `main` la incumplen |
+| Ejecuciones del pipeline aprobadas | Medir la estabilidad de la integración continua | GitHub → Actions | Semanal | Cristopher | Un porcentaje bajo indica pruebas inestables o cambios sin verificar localmente |
+| Cumplimiento de sprints | Medir si el equipo cumple lo que compromete | `05_EVIDENCIAS_SCRUM.md` §2 (**datos simulados**) | Al cerrar cada sprint | Isaac | Menos del 80 % en dos sprints seguidos exige replanificar |
+| Impedimentos resueltos | Medir la capacidad de destrabar el trabajo | `05_EVIDENCIAS_SCRUM.md` §2.1 (**datos simulados**) | Al cerrar cada sprint | Isaac | Los impedimentos que se repiten pasan al registro de riesgos |
+| Cambios formalizados | Asegurar que todo cambio de alcance se aprueba | `04_CONTROL_CAMBIOS.md`; Issues `cambio` (#18 a #22) | Al registrar cada cambio | Isaac | Un cambio implementado sin aprobación es una desviación del proceso (caso de CC-02) |
+| Cumplimiento del cronograma (WBS) e hitos a tiempo | Medir el avance de los entregables contra el plan | `ANALISIS_BRECHAS.md` §3; `05_EVIDENCIAS_SCRUM.md` §2 | Al cerrar cada sprint | Isaac | Meta del Acta §16: ≥ 90 % de hitos a tiempo |
+| Valor ganado (PV, EV, AC, SPI, CPI, EAC) | Medir a la vez el avance y el costo frente a la línea base | §5; Acta §18 (avance y horas **simulados**) | Al cerrar cada sprint | Isaac | SPI y CPI ≥ 1 = a tiempo y dentro del presupuesto; < 0.90 en dos cortes exige un plan de acción (Acta §16) |
